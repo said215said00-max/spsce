@@ -487,6 +487,43 @@ body.focus-view #view-watch.active{display:flex!important;flex-direction:column;
   document.addEventListener('click',e=>{if(e.target.closest('#goChat'))switchView('chat');});
   function updateHomeClock(){const now=new Date();const c=$("clock"),d=$("homeDate");if(c)c.textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});if(d)d.textContent=now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});}updateHomeClock();setInterval(updateHomeClock,1000);
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  
+// DuoSpace - OneSignal user identification
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+window.OneSignalDeferred.push(async function (OneSignal) {
+  try {
+    // Get the current Supabase session
+    const { data: { session }, error } =
+      await client.auth.getSession();
+
+    if (error) throw error;
+
+    // Link the currently logged-in user
+    if (session?.user?.id) {
+      await OneSignal.login(session.user.id);
+    }
+
+    // Keep OneSignal identity synchronized with Supabase
+    client.auth.onAuthStateChange(async (event, session) => {
+      try {
+        if (session?.user?.id) {
+          await OneSignal.login(session.user.id);
+        } else if (event === "SIGNED_OUT") {
+          await OneSignal.logout();
+        }
+      } catch (err) {
+        console.error("OneSignal identity error:", err);
+      }
+    });
+
+    console.log("DuoSpace OneSignal identity initialized");
+
+  } catch (err) {
+    console.error("OneSignal setup error:", err);
+  }
+});
+
   let currentUser = null, currentDuo = null, channel = null; let displayName="Duo Member", partnerName="Partner", availabilityStatus="available";
   let typingTimer = null;
   let partnerTypingTimer = null;

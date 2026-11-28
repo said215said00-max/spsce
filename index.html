@@ -348,6 +348,20 @@ body.focus-view #view-watch.active{display:flex!important;flex-direction:column;
 
 <link rel="manifest" href="./manifest.json">
 
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "cb10202d-49cf-4c7b-8094-97116d8fa7cf",
+      safari_web_id: "web.onesignal.auto.3377791d-2467-4a62-9fdc-3aca1a0bc947",
+      notifyButton: {
+        enable: true,
+      },
+    });
+  });
+</script>
+
 </head>
 <body>
 <main>
